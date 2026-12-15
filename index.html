@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b46">
+<title>WorkSaathi</title>
+
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f5f9;
+  color:#17283b;
+}
+header {
+  background:#102b46;
+  color:white;
+  padding:22px 18px;
+}
+header h1 { margin:0; font-size:27px; }
+header p { margin:7px 0 0; color:#c8d7e6; }
+main { max-width:650px; margin:auto; padding:15px; }
+.card {
+  background:white;
+  border-radius:14px;
+  padding:17px;
+  margin-bottom:15px;
+  box-shadow:0 2px 9px #0000000c;
+}
+h2 { font-size:18px; margin:0 0 14px; }
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat {
+  background:#eaf1f8;
+  border-radius:11px;
+  padding:14px;
+}
+.stat small { color:#586b7d; }
+.stat strong {
+  display:block;
+  font-size:21px;
+  margin-top:7px;
+  overflow-wrap:anywhere;
+}
+input,select,button {
+  width:100%;
+  padding:13px;
+  margin:6px 0;
+  border-radius:9px;
+  font-size:15px;
+}
+input,select {
+  border:1px solid #ccd5df;
+  background:white;
+}
+button {
+  border:0;
+  background:#1769aa;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary { background:#526477; }
+button.danger { background:#b83d3d; }
+.entry {
+  border-bottom:1px solid #e5e9ee;
+  padding:12px 0;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.entry:last-child { border:0; }
+.green { color:#16864a; }
+.red { color:#c23d3d; }
+small { color:#637487; }
+progress { width:100%; height:15px; }
+footer {
+  text-align:center;
+  padding:20px;
+  color:#718094;
+  font-size:12px;
+}
+.ad-space {
+  background:#f0f1f3;
+  border:1px dashed #aeb8c4;
+  color:#68798a;
+  text-align:center;
+  padding:16px;
+  border-radius:10px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🤝 WorkSaathi</h1>
+  <p>Your Work. Your Earnings. Your Companion.</p>
+</header>
+
+<main>
+
+<div class="card">
+  <h2>📊 My Dashboard</h2>
+  <div class="stats">
+    <div class="stat">
+      <small>Total Income</small>
+      <strong id="income">₹0</strong>
+    </div>
+    <div class="stat">
+      <small>Total Expenses</small>
+      <strong id="expenses">₹0</strong>
+    </div>
+    <div class="stat">
+      <small>My Profit</small>
+      <strong id="profit">₹0</strong>
+    </div>
+    <div class="stat">
+      <small>Pending Payments</small>
+      <strong id="pending">₹0</strong>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🎯 Daily Earnings Target</h2>
+  <input type="number" id="target" min="0"
+    placeholder="Set daily target (₹)">
+  <button onclick="saveTarget()">Save Target</button>
+  <p id="targetStatus">Set your daily earnings goal.</p>
+  <progress id="targetProgress" value="0" max="100"></progress>
+</div>
+
+<div class="card">
+  <h2>➕ Add Income or Expense</h2>
+
+  <select id="type">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+
+  <select id="category">
+    <option>Delivery</option>
+    <option>Passenger Ride</option>
+    <option>Freelance Work</option>
+    <option>Other Work</option>
+    <option>Fuel</option>
+    <option>Maintenance</option>
+    <option>Food</option>
+    <option>Other Expense</option>
+  </select>
+
+  <input id="amount" type="number" min="0.01"
+    step="0.01" placeholder="Amount in ₹">
+
+  <input id="note" type="text"
+    placeholder="Description (optional)">
+
+  <button onclick="addTransaction()">Save Transaction</button>
+</div>
+
+<div class="card">
+  <h2>⛽ Fuel & Mileage Calculator</h2>
+  <input id="fuelLitres" type="number" min="0"
+    placeholder="Fuel purchased (litres)">
+  <input id="fuelPrice" type="number" min="0"
+    placeholder="Price per litre (₹)">
+  <input id="distance" type="number" min="0"
+    placeholder="Distance travelled (km)">
+  <button onclick="calculateFuel()">Calculate Fuel Cost</button>
+  <p id="fuelResult">Your fuel calculation will appear here.</p>
+</div>
+
+<div class="card">
+  <h2>💰 Payment Records</h2>
+  <input id="payer" type="text"
+    placeholder="Customer / Company name">
+  <input id="paymentAmount" type="number" min="0.01"
+    placeholder="Payment amount (₹)">
+  <select id="paymentStatus">
+    <option value="pending">Payment Pending</option>
+    <option value="paid">Payment Received</option>
+  </select>
+  <button onclick="addPayment()">Save Payment Record</button>
+  <div id="paymentList"></div>
+</div>
+
+<div class="card">
+  <h2>📋 Transaction History</h2>
+  <div id="history">No transactions yet.</div>
+  <button class="secondary" onclick="exportData()">
+    Export My Records
+  </button>
+</div>
+
+<div class="card">
+  <h2>🔔 Important Reminders</h2>
+  <input id="reminderText" type="text"
+    placeholder="e.g. Vehicle insurance renewal">
+  <input id="reminderDate" type="date">
+  <button onclick="addReminder()">Save Reminder</button>
+  <div id="reminderList"></div>
+</div>
+
+<div class="card">
+  <h2>🌐 Language</h2>
+  <select id="language" onchange="saveLanguage()">
+    <option value="English">English</option>
+    <option value="Hindi">हिन्दी</option>
+    <option value="Kannada">ಕನ್ನಡ</option>
+    <option value="Telugu">తెలుగు</option>
+    <option value="Tamil">தமிழ்</option>
+    <option value="Malayalam">മലയാളം</option>
+    <option value="Marathi">मराठी</option>
+    <option value="Bengali">বাংলা</option>
+    <option value="Gujarati">ગુજરાતી</option>
+    <option value="Punjabi">ਪੰਜਾਬੀ</option>
+    <option value="Odia">ଓଡ଼ିଆ</option>
+    <option value="Assamese">অসমীয়া</option>
+    <option value="Urdu">اردو</option>
+    <option value="Kashmiri">کٲشُر</option>
+    <option value="Konkani">कोंकणी</option>
+    <option value="Manipuri">মৈতৈলোন্</option>
+    <option value="Nepali">नेपाली</option>
+    <option value="Sanskrit">संस्कृतम्</option>
+    <option value="Santali">संताली</option>
+    <option value="Sindhi">سنڌي</option>
+    <option value="Dogri">डोगरी</option>
+    <option value="Bodo">बड़ो</option>
+    <option value="English">English</option>
+  </select>
+  <small>Language selection is saved. Full translations will be added in the language-pack stage.</small>
+</div>
+
+<div class="ad-space">
+  Advertisement space — AdMob integration in Android stage
+</div>
+
+</main>
+
+<footer>
+  WorkSaathi © 2026 | Made for hardworking people ❤️
+</footer>
+
+<script>
+const KEY = "worksaathi_v1";
+
+let data = JSON.parse(localStorage.getItem(KEY) || "{}");
+
+data.transactions ||= [];
+data.payments ||= [];
+data.reminders ||= [];
+data.target ||= 0;
+data.language ||= "English";
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  render();
+}
+
+function money(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN", {
+    maximumFractionDigits:2
+  });
+}
+
+function addTransaction() {
+  const amount = Number(document.getElementById("amount").value);
+  const type = document.getElementById("type").value;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+  }
+
+  data.transactions.unshift({
+    id: Date.now(),
+    type,
+    category: document.getElementById("category").value,
+    amount,
+    note: document.getElementById("note").value.trim(),
+    date: new Date().toISOString().slice(0,10)
+  });
+
+  document.getElementById("amount").value = "";
+  document.getElementById("note").value = "";
+  save();
+}
+
+function saveTarget() {
+  const value = Number(document.getElementById("target").value);
+  if (!Number.isFinite(value) || value < 0) {
+    alert("Enter a valid target.");
+    return;
+  }
+  data.target = value;
+  save();
+}
+
+function calculateFuel() {
+  const litres = Number(document.getElementById("fuelLitres").value);
+  const price = Number(document.getElementById("fuelPrice").value);
+  const km = Number(document.getElementById("distance").value);
+
+  if (litres <= 0 || price <= 0 || km <= 0 ||
+      !Number.isFinite(litres + price + km)) {
+    alert("Please enter valid fuel and distance details.");
+    return;
+  }
+
+  const cost = litres * price;
+  const mileage = km / litres;
+
+  document.getElementById("fuelResult").innerHTML =
+    "Fuel cost: <b>" + money(cost) + "</b><br>" +
+    "Mileage: <b>" + mileage.toFixed(2) + " km/litre</b><br>" +
+    "Cost per km: <b>" + money(cost/km) + "</b>";
+}
+
+function addPayment() {
+  const name = document.getElementById("payer").value.trim();
+  const amount = Number(document.getElementById("paymentAmount").value);
+
+  if (!name || !Number.isFinite(amount) || amount <= 0) {
+    alert("Enter a name and valid payment amount.");
+    return;
+  }
+
+  data.payments.unshift({
+    id: Date.now(),
+    name,
+    amount,
+    status: document.getElementById("paymentStatus").value,
+    date: new Date().toISOString().slice(0,10)
+  });
+
+  document.getElementById("payer").value = "";
+  document.getElementById("paymentAmount").value = "";
+  save();
+}
+
+function addReminder() {
+  const title = document.getElementById("reminderText").value.trim();
+  const date = document.getElementById("reminderDate").value;
+
+  if (!title || !date) {
+    alert("Enter reminder details and date.");
+    return;
+  }
+
+  data.reminders.push({
+    id: Date.now(),
+    title,
+    date
+  });
+
+  document.getElementById("reminderText").value = "";
+  document.getElementById("reminderDate").value = "";
+  save();
+}
+
+function deleteItem(collection, id) {
+  if (!confirm("Delete this record?")) return;
+  data[collection] = data[collection].filter(x => x.id !== id);
+  save();
+}
+
+function togglePayment(id) {
+  const item = data.payments.find(x => x.id === id);
+  if (item) {
+    item.status = item.status === "paid" ? "pending" : "paid";
+    save();
+  }
+}
+
+function saveLanguage() {
+  data.language = document.getElementById("language").value;
+  localStorage.setItem(KEY, JSON.stringify(data));
+  alert("Language preference saved.");
+}
+
+function render() {
+  const today = new Date().toISOString().slice(0,10);
+
+  const income = data.transactions
+    .filter(x => x.type === "income")
+    .reduce((s,x) => s+x.amount,0);
+
+  const expenses = data.transactions
+    .filter(x => x.type === "expense")
+    .reduce((s,x) => s+x.amount,0);
+
+  const todayIncome = data.transactions
+    .filter(x => x.type === "income" && x.date === today)
+    .reduce((s,x) => s+x.amount,0);
+
+  const pending = data.payments
+    .filter(x => x.status === "pending")
+    .reduce((s,x) => s+x.amount,0);
+
+  document.getElementById("income").textContent = money(income);
+  document.getElementById("expenses").textContent = money(expenses);
+  document.getElementById("profit").textContent = money(income-expenses);
+  document.getElementById("pending").textContent = money(pending);
+
+  document.getElementById("target").value = data.target;
+  const percent = data.target > 0
+    ? Math.min(100, todayIncome/data.target*100) : 0;
+
+  document.getElementById("targetProgress").value = percent;
+  document.getElementById("targetStatus").textContent =
+    data.target > 0
+      ? money(todayIncome) + " earned today / " +
+        money(data.target) + " target (" + percent.toFixed(0) + "%)"
+      : "Set your daily earnings goal.";
+
+  document.getElementById("history").innerHTML =
+    data.transactions.length
+    ? data.transactions.map(x => `
+      <div class="entry">
+        <div>
+          <b>${escapeHTML(x.category)}</b><br>
+          <small>${escapeHTML(x.date)} ${escapeHTML(x.note)}</small>
+        </div>
+        <div>
+          <b class="${x.type === "income" ? "green" : "red"}">
+            ${x.type === "income" ? "+" : "-"}${money(x.amount)}
+          </b>
+          <button class="danger" style="padding:6px;margin:3px 0"
+            onclick="deleteItem('transactions',${x.id})">Delete</button>
+        </div>
+      </div>`).join("")
+    : "No transactions yet.";
+
+  document.getElementById("paymentList").innerHTML =
+    data.payments.map(x => `
+      <div class="entry">
+        <div>
+          <b>${escapeHTML(x.name)}</b><br>
+          <small>${escapeHTML(x.date)} · ${x.status}</small>
+        </div>
+        <div>
+          <b>${money(x.amount)}</b>
+          <button style="padding:6px;margin:3px 0"
+            onclick="togglePayment(${x.id})">
+            ${x.status === "paid" ? "Mark Pending" : "Mark Paid"}
+          </button>
+          <button class="danger" style="padding:6px"
+            onclick="deleteItem('payments',${x.id})">Delete</button>
+        </div>
+      </div>`).join("") || "No payment records yet.";
+
+  document.getElementById("reminderList").innerHTML =
+    data.reminders.map(x => `
+      <div class="entry">
+        <div><b>${escapeHTML(x.title)}</b><br>
+        <small>${escapeHTML(x.date)}</small></div>
+        <button class="danger" style="width:auto;padding:8px"
+          onclick="deleteItem('reminders',${x.id})">Delete</button>
+      </div>`).join("") || "No reminders yet.";
+
+  document.getElementById("language").value = data.language;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function exportData() {
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "WorkSaathi-Records.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+
+</body>
+</html>
